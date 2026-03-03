@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URLScan Cyborg Query Forge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient background layers -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <!-- Toast container -->
+  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Diagnostics panel (hidden unless self-test fails) -->
+  <div id="diagnostics-panel" class="diagnostics-panel hidden" role="alert">
+    <div class="diag-header">
+      <span class="diag-icon" aria-hidden="true">⚠</span>
+      <strong>DIAGNOSTICS FAILURE</strong>
+      <button class="diag-close" id="diag-close-btn" aria-label="Close diagnostics">✕</button>
+    </div>
+    <ul id="diag-list" class="diag-list"></ul>
+  </div>
+
+  <!-- HERO HEADER -->
+  <header class="site-header">
+    <div class="header-inner container">
+      <div class="header-brand">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Console: Online</span>
+        </div>
+        <h1 class="header-title">
+          <span class="title-prefix" aria-hidden="true">// </span>URLScan Cyborg Query Forge
+        </h1>
+        <p class="header-subtitle">FREE-plan compatible phishing query engineering — passive only</p>
+      </div>
+      <a
+        href="https://urlscan.io/search/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+        aria-label="Open urlscan.io search page in a new tab"
+      >
+        <span class="btn-icon" aria-hidden="true">⌕</span>
+        Open urlscan search
+        <span class="btn-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="header-marquee" aria-hidden="true">
+      <div class="marquee-inner">
+        <span>FREE PLAN COMPATIBLE</span><span class="sep">◆</span>
+        <span>NO BACKEND</span><span class="sep">◆</span>
+        <span>PASSIVE ONLY</span><span class="sep">◆</span>
+        <span>NO OR · NO REGEX · NO page.body</span><span class="sep">◆</span>
+        <span>PHISHING HUNT</span><span class="sep">◆</span>
+        <span>FREE PLAN COMPATIBLE</span><span class="sep">◆</span>
+        <span>NO BACKEND</span><span class="sep">◆</span>
+        <span>PASSIVE ONLY</span><span class="sep">◆</span>
+        <span>NO OR · NO REGEX · NO page.body</span><span class="sep">◆</span>
+        <span>PHISHING HUNT</span><span class="sep">◆</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content container">
+
+    <!-- AI SUGGESTIONS PANEL (mobile/top) -->
+    <div id="suggestions-panel" class="suggestions-panel hidden" aria-live="polite" aria-label="AI product keyword suggestions">
+      <div class="suggestions-header">
+        <span class="ai-badge">◈ AI ASSIST</span>
+        <span>Suggestions for <strong id="suggestions-brand-name"></strong></span>
+        <button class="suggestions-dismiss" id="dismiss-suggestions" aria-label="Dismiss AI suggestions">✕</button>
+      </div>
+      <div id="suggestions-chips" class="suggestions-chips" role="list"></div>
+    </div>
+
+    <div class="two-col-layout">
+
+      <!-- ═══════════════════════════════════════════
+           INPUT CONSOLE CARD
+      ═══════════════════════════════════════════ -->
+      <section class="card input-card scanner-card" aria-labelledby="input-heading">
+        <div class="card-scanner" aria-hidden="true"></div>
+        <div class="card-inner">
+          <h2 id="input-heading" class="card-heading">
+            <span class="card-heading-icon" aria-hidden="true">⌨</span>
+            Input Console
+          </h2>
+
+          <!-- Target Domain -->
+          <div class="form-group">
+            <label for="target-domain" class="form-label">
+              Target Domain <span class="required" aria-label="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-prefix" aria-hidden="true">domain://</span>
+              <input
+                type="text"
+                id="target-domain"
+                class="form-input"
+                placeholder="google.com"
+                autocomplete="off"
+                spellcheck="false"
+                required
+                aria-required="true"
+                aria-describedby="target-domain-hint target-domain-error"
+              />
+            </div>
+            <span id="target-domain-hint" class="form-hint">The legitimate domain to protect. Protocols stripped automatically.</span>
+            <span id="target-domain-error" class="form-error" role="alert" aria-live="polite"></span>
+          </div>
+
+          <!-- Brand Name -->
+          <div class="form-group">
+            <label for="brand-name" class="form-label">
+              Brand Name <span class="required" aria-label="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="brand-name"
+              class="form-input"
+              placeholder="Google"
+              autocomplete="off"
+              required
+              aria-required="true"
+              aria-describedby="brand-name-hint brand-name-error"
+            />
+            <span id="brand-name-hint" class="form-hint">Used for title matching. Triggers AI product keyword suggestions.</span>
+            <span id="brand-name-error" class="form-error" role="alert" aria-live="polite"></span>
+          </div>
+
+          <!-- Campaign Mode -->
+          <div class="form-group">
+            <label for="campaign-mode" class="form-label">
+              <span class="label-badge">PRESET</span> Campaign Mode
+            </label>
+            <div class="select-wrapper">
+              <select id="campaign-mode" class="form-select" aria-describedby="campaign-hint">
+                <option value="custom">Custom (Manual Toggles)</option>
+                <option value="credential">Credential Harvest</option>
+                <option value="suspension">Account Suspension / Verification</option>
+                <option value="product">Product Impersonation</option>
+                <option value="malware">Malware / APK Delivery</option>
+                <option value="tld">TLD Abuse Sweep</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+            <span id="campaign-hint" class="form-hint">Auto-selects relevant toggles and query templates.</span>
+          </div>
+
+          <!-- Toggles -->
+          <fieldset class="toggles-fieldset">
+            <legend class="form-label">
+              <span class="label-badge">MODULES</span> Query Categories
+            </legend>
+
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-tld">
+                <input type="checkbox" id="toggle-tld" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">TLD-abuse queries <span class="toggle-meta">(.top .xyz .live .online .site)</span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-apk">
+                <input type="checkbox" id="toggle-apk" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">APK / Malware delivery <span class="toggle-meta">(filename:.apk)</span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-products">
+                <input type="checkbox" id="toggle-products" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">Product-based queries <span class="toggle-meta">(brand-aware presets)</span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-homoglyph">
+                <input type="checkbox" id="toggle-homoglyph" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">Homoglyph / Lookalike variants <span class="toggle-meta">(ASCII only)</span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-noise">
+                <input type="checkbox" id="toggle-noise" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">Noise reduction <span class="toggle-meta">(exclude CDN/hosting domains)</span></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="cyborg-toggle" for="toggle-typing">
+                <input type="checkbox" id="toggle-typing" checked />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">Typing reveal animation <span class="toggle-meta">(uncheck for instant)</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Extra Exclusions -->
+          <div class="form-group">
+            <label for="extra-exclusions" class="form-label">
+              <span class="label-badge">FILTER</span> Extra Exclusion Domains
+            </label>
+            <textarea
+              id="extra-exclusions"
+              class="form-textarea"
+              placeholder="One domain per line, e.g.&#10;accounts.google.com&#10;example.net"
+              rows="3"
+              aria-describedby="exclusions-hint"
+            ></textarea>
+            <span id="exclusions-hint" class="form-hint">Each line → NOT page.domain:"domain" appended to every query.</span>
+          </div>
+
+          <!-- Generate / Reset -->
+          <div class="action-row">
+            <button id="generate-btn" class="btn btn-primary btn-generate" aria-label="Generate urlscan queries">
+              <span class="btn-icon" aria-hidden="true">⚡</span>
+              Generate Queries
+            </button>
+            <button id="reset-btn" class="btn btn-ghost" aria-label="Reset all inputs and clear results">
+              <span class="btn-icon" aria-hidden="true">↺</span>
+              Reset
+            </button>
+          </div>
+
+          <!-- Export -->
+          <div class="action-row export-row">
+            <button id="export-json-btn" class="btn btn-outline btn-sm" aria-label="Export queries as JSON file" disabled>
+              <span aria-hidden="true">⬇</span> Export JSON
+            </button>
+            <button id="export-txt-btn" class="btn btn-outline btn-sm" aria-label="Export queries as TXT file" disabled>
+              <span aria-hidden="true">⬇</span> Export TXT
+            </button>
+          </div>
+        </div><!-- /card-inner -->
+      </section>
+
+      <!-- ═══════════════════════════════════════════
+           RIGHT COLUMN
+      ═══════════════════════════════════════════ -->
+      <div class="right-col">
+
+        <!-- Inline AI Suggestions (desktop) -->
+        <div id="inline-suggestions" class="inline-suggestions hidden" aria-live="polite" aria-label="AI product keyword suggestions">
+          <div class="ai-panel-header">
+            <span class="ai-badge">◈ AI ASSIST</span>
+            <span>Detected keywords for <strong id="inline-brand-name"></strong> — click to toggle</span>
+            <button class="suggestions-dismiss" id="dismiss-inline" aria-label="Dismiss AI suggestions">✕</button>
+          </div>
+          <div id="inline-chips" class="suggestions-chips" role="list"></div>
+        </div>
+
+        <!-- OUTPUT HOLOGRID -->
+        <section
+          id="output-section"
+          class="card output-card hidden"
+          aria-labelledby="output-heading"
+        >
+          <div class="card-inner">
+            <div class="output-header">
+              <h2 id="output-heading" class="card-heading">
+                <span class="card-heading-icon" aria-hidden="true">◈</span>
+                Query Hologrid
+              </h2>
+              <div class="output-global-actions">
+                <span id="total-count" class="query-count-badge" aria-live="polite" aria-atomic="true"></span>
+                <button id="expand-all-btn" class="btn btn-ghost btn-xs" aria-label="Expand all query groups">Expand All</button>
+                <button id="collapse-all-btn" class="btn btn-ghost btn-xs" aria-label="Collapse all query groups">Collapse All</button>
+                <button id="copy-all-global-btn" class="btn btn-outline btn-sm" aria-label="Copy all queries to clipboard">
+                  <span aria-hidden="true">⎘</span> Copy All
+                </button>
+              </div>
+            </div>
+            <!-- Query groups injected by JS -->
+            <div id="query-groups" role="list"></div>
+          </div>
+        </section>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="empty-state" aria-hidden="false">
+          <div class="empty-icon" aria-hidden="true">⌕</div>
+          <p>Configure your hunt parameters, then hit <strong>Generate Queries</strong> to forge the hologrid.</p>
+          <p class="empty-hint">All computation happens locally — zero network calls.</p>
+        </div>
+
+      </div><!-- /right-col -->
+    </div><!-- /two-col-layout -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-disclaimer">
+        ⚠ Passive query generation only. No scanning. Validate results manually. Not affiliated with urlscan.io.
+      </span>
+      <span class="footer-brand" aria-hidden="true">URLScan Cyborg Query Forge</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
